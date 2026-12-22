@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Shuttered Up</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Take control of your uncle’s PC repair shop in Shuttered Up. Sign up for announcements, playtests and the demo launch. Coming 2027.">
+<meta name="description" content="Take control of your uncle’s PC repair shop in Shuttered Up. Sign up for announcements, playtests and the demo launch.">
 <link rel="canonical" href="https://kaarygyr.com/">
 <meta name="theme-color" content="#1c1510">
 <link rel="icon" type="image/webp" href="assets/mark-passed.webp">
@@ -15,11 +15,9 @@
 @font-face{font-family:"Patrick Hand";src:url(assets/patrick-hand.woff2) format("woff2");font-display:swap}
 /* Colours are the in-game Job Card's (JobCardFaceUi.cs). */
 :root{color-scheme:light;--print:#3b372f;--rule:#2a2520;--pen:#1f3c98;--warn:#a3420a;--go:#23801f;
-  --type:"Special Elite","Courier New",monospace;--hand:"Patrick Hand","Comic Sans MS",cursive;
-  /* Where the lit sign ends in the backdrop, so the card always hangs below it. */
-  --sign:max(31lvh,17.5vw)}
+  --type:"Special Elite","Courier New",monospace;--hand:"Patrick Hand","Comic Sans MS",cursive}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100svh;display:grid;justify-items:center;align-items:end;padding:calc(var(--sign) + 8px) 16px max(20px,5svh);
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:20px 16px;
   background:#14110b;color:var(--print);font:18px/1.35 var(--type);overflow-x:clip}
 .plaza{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;background:url(assets/poster-wide.webp) 50% 0/cover}
 .plaza video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:0;transition:opacity .8s linear}
@@ -39,7 +37,6 @@ body{margin:0;min-height:100svh;display:grid;justify-items:center;align-items:en
 #pause svg{width:18px;height:18px;fill:currentColor}
 #pause .play,#pause[aria-pressed=true] .bars{display:none}#pause[aria-pressed=true] .play{display:block}
 @media(max-aspect-ratio:1/1){
-  :root{--sign:max(51.9vw,26.7lvh)}
   .plaza{background-image:url(assets/poster-tall.webp);background-position-x:85%}
   .plaza video{object-position:85% 0}
 }
@@ -81,6 +78,11 @@ button:disabled{cursor:default;opacity:.75}
   .card{padding:24px 20px 26px}.pitch{margin:16px 0 10px;font-size:22px}.ask{margin-bottom:14px;font-size:16px}
   input[type=email]{font-size:21px;padding:0 8px}button{padding-inline:11px;font-size:17px}
 }
+/* The whole card shrinks on small screens, so more of the plaza shows around it. The email text must stay at 16px or
+   more after scaling: below that, iPhones zoom the page when the box is tapped. */
+@media(max-width:1100px),(max-height:800px){.card{zoom:.88}}
+@media(max-width:480px){body{padding-inline:8vw}.card{zoom:.84}}
+@media(max-height:520px){body{padding-block:12px}.card{zoom:.76}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -92,8 +94,8 @@ button:disabled{cursor:default;opacity:.75}
     <h1>Shuttered Up</h1>
     <p class="kinds">Repair <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.2 7.4 8 .7-6 5.3 1.8 7.9-7-4.2-7 4.2 1.8-7.9-6-5.3 8-.7z"/></svg> Resell <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.2 7.4 8 .7-6 5.3 1.8 7.9-7-4.2-7 4.2 1.8-7.9-6-5.3 8-.7z"/></svg> Rip off</p>
   </header>
-  <p class="pitch">Take control of your uncle’s PC repair shop. Deal with demanding customers, piles of orders, and take in the eccentricities of Mistri Plaza.</p>
-  <p class="ask">Sign up to stay on top of announcements, playtests and the demo launch. Coming 2027.</p>
+  <p class="pitch">Take control of your uncle’s PC repair shop. Deal with demanding customers, piles of orders, and quirks of Mistri Plaza.</p>
+  <p class="ask">Sign up to stay on top of announcements, playtests and the demo launch. Expect fortnightly emails.</p>
   <form id="signup" novalidate>
     <div class="line">
       <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="Email" aria-label="Email" aria-describedby="note">
