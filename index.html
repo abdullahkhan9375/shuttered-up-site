@@ -10,6 +10,14 @@
 <link rel="icon" type="image/webp" href="assets/mark-passed.webp">
 <link rel="preload" href="assets/special-elite.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/patrick-hand.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// A first visit starts at the closed shop front. Add ?shutter to the address to see it again.
+{
+  let opened = false;
+  try { opened = !!localStorage.getItem("shutter-opened"); } catch {}
+  if (!opened || new URLSearchParams(location.search).has("shutter")) document.documentElement.classList.add("shut");
+}
+</script>
 <style>
 @font-face{font-family:"Special Elite";src:url(assets/special-elite.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Patrick Hand";src:url(assets/patrick-hand.woff2) format("woff2");font-display:swap}
@@ -41,6 +49,7 @@ body{margin:0;min-height:100svh;display:grid;place-items:center;padding:20px 16p
   .plaza video{object-position:85% 0}
 }
 
+.card:focus{outline:0}
 .card{position:relative;width:min(100%,540px);padding:30px 32px 32px;transform:rotate(-.6deg)}
 /* The torn edges are in the image, which reaches 8px past the card. The paper and shadows stay on their own layer: text inside them can miss its repaint when the fonts arrive. */
 .paper{position:absolute;inset:0;z-index:-1;filter:drop-shadow(0 0 .6px #66451499) drop-shadow(0 2px 2px #0006) drop-shadow(0 14px 22px #000b)}
@@ -78,6 +87,52 @@ button:disabled{cursor:default;opacity:.75}
   .card{padding:24px 20px 26px}.pitch{margin:16px 0 10px;font-size:22px}.ask{margin-bottom:14px;font-size:16px}
   input[type=email]{font-size:21px;padding:0 8px}button{padding-inline:11px;font-size:17px}
 }
+/* The closed shop front. It lies over the page; dragging the curtain up shows what is behind. */
+#front{display:none}
+.shut{overflow:hidden}.shut #pause{visibility:hidden}
+.shut #front{--slat:26px;--rail:46px;--jamb:max(14px,2.4vw);position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;overflow:hidden;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab}
+.shut #front.held{cursor:grabbing}
+.lintel{position:relative;z-index:2;flex:none;padding:max(16px,2.6svh) 16px 0;background:radial-gradient(70% 120% at 50% 0,#4a4634,#24231b 70%,#16160f);
+  transition:transform .6s cubic-bezier(.5,0,.8,.4)}
+.sign{display:block;margin:0 auto;padding:1.5% 2.2%;width:min(100%,1060px,150svh);border:3px solid #3a3d38;border-radius:3px;
+  background:linear-gradient(#0006,#0002 40%,#0007),url(assets/sign-enamel.webp) center/640px;box-shadow:0 0 0 1px #0009,0 8px 18px #000a}
+.sign svg{display:block;width:100%;overflow:visible}
+.sign .stripe{fill:none;stroke:#b9a26a;stroke-width:.14;opacity:.55}
+.sign .glass{fill:#8d8158;stroke:#0b1f18;stroke-width:.12}
+.sign .fused{fill:#3b3a2e}
+.sign .lit{opacity:0;transition:opacity .16s}
+.sign .lit.on{opacity:1}
+.housing{position:relative;margin:max(12px,1.8svh) -16px 0;height:max(34px,6svh);background:linear-gradient(#6d736f,#474d4b 12%,#373c3b 70%,#1b1e1e);
+  box-shadow:0 10px 22px #000c}
+.doorway{position:relative;flex:1;overflow:hidden}
+/* Steel channels the curtain runs in. */
+.lintel::after,.lintel::before{content:"";position:absolute;top:100%;width:var(--jamb);height:100lvh;background:linear-gradient(90deg,#121514,#4b5250 30%,#2c3130 62%,#090b0b)}
+.lintel::before{left:0}.lintel::after{right:0;transform:scaleX(-1)}
+.curtain{position:absolute;inset:0 calc(var(--jamb)*.7);will-change:transform}
+.slats{position:absolute;inset:0 0 var(--rail);background:
+  repeating-linear-gradient(0deg,#050a0de6 0,#050a0d99 calc(var(--slat)*.12),#0000 calc(var(--slat)*.3),#fff1 calc(var(--slat)*.62),#d9f1ff66 calc(var(--slat)*.72),#0000 calc(var(--slat)*.8),#050a0d88 calc(var(--slat)*.94),#050a0de6 var(--slat)),
+  url(assets/shutter-steel.webp) 50% 100%/1100px 100%}
+.rail{position:absolute;inset:auto 0 0;height:var(--rail);background:linear-gradient(#fff3,#0000 8%,#0000 46%,#0009 50%,#fff2 54%,#0000 62%,#000a),url(assets/shutter-rail.webp) center/1024px 100%;
+  box-shadow:0 -3px 6px #0009,0 10px 26px 6px #000b}
+#pull{position:absolute;left:50%;bottom:calc(var(--rail)*.06);width:220px;height:calc(var(--rail)*1.5);translate:-50% 0;padding:0;border:0;background:none;cursor:inherit}
+#pull:hover{background:none}
+#pull svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 7px 5px #000a)}
+.tape{position:absolute;left:50%;bottom:calc(var(--rail) + 40px);translate:-50% 0;rotate:-1.6deg;padding:7px 22px 8px;white-space:nowrap;font:27px/1 var(--hand);color:#2a2620;
+  background:linear-gradient(#fff3,#0000 30%,#0001),#d8c79a;clip-path:polygon(0 0,1.5% 18%,0 36%,2% 55%,.4% 78%,1.6% 100%,99% 100%,100% 80%,98.4% 60%,100% 38%,98.8% 16%,100% 0)}
+.arrow{display:inline-block;width:.8em;height:.8em;margin-left:.3em;vertical-align:-.06em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* Night over the steel only: it fades out as the curtain leaves, so the doorway stays clear. */
+.dusk{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000c,#0000 22%),radial-gradient(75% 85% at 50% 60%,#ffc46a1f,#0a0e0f66 60%,#04070acc)}
+.idle .curtain{animation:tug 4.2s 1.4s ease-in-out infinite}
+@keyframes tug{0%,14%,100%{transform:none}7%{transform:translateY(-9px)}10%{transform:none}}
+/* Grain sits on the curtain and the sign wall separately, so what shows below the curtain is not grained twice. */
+.skin{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#front.open{pointer-events:none}
+#front.open .lintel{transform:translateY(-101%)}
+#front.open .lintel::before,#front.open .lintel::after{opacity:0;transition:opacity .4s}
+#front.fade{opacity:0;transition:opacity .35s}
+@media(max-aspect-ratio:1/1){.shut #front{--slat:24px;--rail:52px}.sign{width:min(100%,520px,62svh)}}
+@media(max-height:520px){.shut #front{--slat:20px;--rail:38px}.tape{font-size:22px;bottom:calc(var(--rail) + 24px)}.sign{width:min(100%,130svh)}}
 /* The whole card shrinks on small screens, so more of the plaza shows around it. The email text must stay at 16px or
    more after scaling: below that, iPhones zoom the page when the box is tapped. */
 @media(max-width:1100px),(max-height:800px){.card{zoom:.88}}
@@ -89,7 +144,27 @@ button:disabled{cursor:default;opacity:.75}
 <body>
 <div class="plaza" aria-hidden="true"><video muted playsinline preload="none"></video><video muted playsinline preload="none"></video><div class="grain"></div></div>
 <button id="pause" type="button" aria-label="Pause background video" aria-pressed="false" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path class="bars" d="M3 2h4v14H3zM11 2h4v14h-4z"/><path class="play" d="M4 1.5l12 7.5-12 7.5z"/></svg></button>
-<main class="card"><div class="paper"></div>
+<div id="front" class="idle">
+  <div class="lintel"><div class="sign" role="img" aria-label="Javed Repairs"></div><div class="housing"></div><div class="skin"><div class="grain"></div></div></div>
+  <div class="doorway"><div class="curtain">
+    <div class="slats"></div><div class="dusk"></div>
+    <div class="tape" aria-hidden="true">Pull up to open<svg class="arrow" viewBox="0 0 20 20"><path d="M10 18V3M4 9l6-6 6 6"/></svg></div>
+    <div class="rail"></div>
+    <div class="skin"><div class="grain"></div></div>
+    <button id="pull" type="button" aria-label="Open the shutter"><svg viewBox="0 0 220 69" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <defs><linearGradient id="steel" x2="0" y2="1"><stop stop-color="#c9d3da"/><stop offset=".35" stop-color="#77828b"/><stop offset="1" stop-color="#23292d"/></linearGradient>
+      <linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#585c5c"/><stop offset=".4" stop-color="#2c2f2f"/><stop offset="1" stop-color="#0c0d0d"/></linearGradient>
+      <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#9dbbe8"/><stop offset=".45" stop-color="#4f74b4"/><stop offset="1" stop-color="#1c2f57"/></linearGradient></defs>
+      <rect x="4" y="24" width="212" height="42" rx="2" fill="#363c3d" stroke="#141718"/><path d="M5 25.5h210" stroke="#7d8788" opacity=".7"/>
+      <circle cx="32" cy="34" r="9" fill="#1b1f20"/><circle cx="188" cy="34" r="9" fill="#1b1f20"/>
+      <path d="M32 34v6q0 11 12 11h132q12 0 12-11v-6" fill="none" stroke="#15191b" stroke-width="15"/>
+      <path d="M32 34v6q0 11 12 11h132q12 0 12-11v-6" fill="none" stroke="#7b868e" stroke-width="12"/>
+      <rect x="44" y="45" width="132" height="12" fill="url(#steel)"/>
+      <rect x="56" y="42" width="106" height="18" rx="3" fill="url(#rubber)"/><path d="M60 47h98M60 51h98M60 55h98" stroke="#000" stroke-width="1.5" stroke-dasharray="2 3" opacity=".45"/>
+      <rect x="84" y="41" width="17" height="20" rx="3" fill="url(#blue)"/></svg></button>
+  </div></div>
+</div>
+<main class="card" tabindex="-1"><div class="paper"></div>
   <header>
     <h1>Shuttered Up</h1>
     <p class="kinds">Repair <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.2 7.4 8 .7-6 5.3 1.8 7.9-7-4.2-7 4.2 1.8-7.9-6-5.3 8-.7z"/></svg> Resell <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.2 7.4 8 .7-6 5.3 1.8 7.9-7-4.2-7 4.2 1.8-7.9-6-5.3 8-.7z"/></svg> Rip off</p>
@@ -176,8 +251,11 @@ button:disabled{cursor:default;opacity:.75}
     video.load();
   };
 
+  const root = document.documentElement;
   const show = async video => {
     try { await video.play(); } catch { return false; }
+    // Behind the closed shutter the first clip waits on its first frames.
+    if (root.classList.contains("shut") && !document.getElementById("front").classList.contains("lifted")) video.pause();
     videos.forEach(other => other.classList.toggle("on", other === video));
     pause.hidden = false;
     return true;
@@ -217,7 +295,7 @@ button:disabled{cursor:default;opacity:.75}
   });
 
   // One tile of grain, light and dark specks around nothing, drawn here instead of downloaded.
-  const tile = document.createElement("canvas"), grain = document.querySelector(".grain"), SPECKS = 256;
+  const tile = document.createElement("canvas"), grain = document.querySelector(".plaza .grain"), SPECKS = 256;
   tile.width = tile.height = SPECKS;
   const pen = tile.getContext("2d"), noise = pen.createImageData(SPECKS, SPECKS);
   for (let i = 0; i < noise.data.length; i += 4) {
@@ -226,11 +304,223 @@ button:disabled{cursor:default;opacity:.75}
     noise.data[i + 3] = Math.abs(speck) * (speck > 0 ? 95 : 190);
   }
   pen.putImageData(noise, 0, 0);
-  grain.style.backgroundImage = `url(${tile.toDataURL()})`;
+  const grainImage = `url(${tile.toDataURL()})`;
+  document.querySelectorAll(".grain").forEach(layer => layer.style.backgroundImage = grainImage);
 
   const wantsStill = matchMedia("(prefers-reduced-motion:reduce)").matches || navigator.connection?.saveData;
+  addEventListener("shutterlift", () => { if (!stopped && videos[front].src) show(videos[front]); });
   const begin = () => { load(videos[0], 0); show(videos[0]); };
   if (!wantsStill) document.readyState === "complete" ? begin() : addEventListener("load", begin);
+}
+</script>
+<script>
+if (document.documentElement.classList.contains("shut")) {
+  const root = document.documentElement, front = document.getElementById("front"), card = document.querySelector(".card");
+  const doorway = front.querySelector(".doorway"), curtain = front.querySelector(".curtain"), sign = front.querySelector(".sign");
+  const pull = document.getElementById("pull"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+  // The game's own sign: bulb layout from the shop banner. # is a working bulb, x a fused one.
+  const BULBS = [
+    "####x  ##f  #   # x#### ###         ####  #rx## ####   ###   ###  ####   ###x",
+    "   #  #   x #   # #     #  x        #   # #     #   # #   #   x   #   # #    ",
+    "   #  #   # #   # #     #   #       #   # #     x   x #   x   #   #   x #    ",
+    "   #  ##x## x   # ##x#  #   #       ###x  ####  ####  ##x##   #   x###   ### ",
+    "   x  #   # #   # #     #   #       x #   #     #     #   #   #   # #       x",
+    "#  #  #   #  # #  #     #  #        #  #  #     #     #   #   #   #  #      #",
+    " ##   #   #   #   ##### x##         #   # ##x## #     #   #  ##x  #   # #### "];
+  const SPACE = 29, SECOND_WORD = 36, COLUMNS = 77, tall = matchMedia("(max-aspect-ratio:1/1)");
+  let columns = [];
+
+  // Phones get the name on two lines, so the bulbs stay big enough to read.
+  const drawSign = () => {
+    const width = tall.matches ? COLUMNS - SECOND_WORD : COLUMNS, height = tall.matches ? 16 : 7;
+    const glass = [], lit = Array.from({ length: COLUMNS }, () => []);
+    BULBS.forEach((line, row) => [...line].forEach((bulb, column) => {
+      if (bulb === " ") return;
+      const second = tall.matches && column >= SECOND_WORD;
+      const x = (second ? column - SECOND_WORD : tall.matches ? column + (width - SPACE) / 2 : column) + .5, y = row + (second ? 9 : 0) + .5;
+      glass.push(`<circle class="glass${bulb === "x" ? " fused" : ""}" cx="${x}" cy="${y}" r=".33"/>`);
+      if (bulb !== "x") lit[column].push(`<circle cx="${x}" cy="${y}" r="1.15" fill="url(#glow)"/><circle cx="${x}" cy="${y}" r=".33" fill="#fff3c4"/>`);
+    }));
+    sign.innerHTML = `<svg viewBox="-1.5 -1.3 ${width + 3} ${height + 2.6}" aria-hidden="true"><defs><radialGradient id="glow"><stop stop-color="#ffd36b" stop-opacity=".95"/>
+      <stop offset=".35" stop-color="#ffb63e" stop-opacity=".42"/><stop offset="1" stop-color="#ff9a1f" stop-opacity="0"/></radialGradient></defs>
+      <rect class="stripe" x="-1.2" y="-1" width="${width + 2.4}" height="${height + 2}" rx=".8"/>${glass.join("")}${lit.map(bulbs => `<g class="lit">${bulbs.join("")}</g>`).join("")}</svg>`;
+    columns = [...sign.querySelectorAll(".lit")];
+    lightSign();
+  };
+
+  const OPEN_PAST = 1 / 3, FLING = 1300, SIGN_FULL = .8;   // share of the doorway; px/s; share raised when the whole name is lit
+  // The hand pulls through a stiff spring with a heavy curtain on the end: it hangs SAG px below the hand, so the first bit of
+  // a pull only takes up the slack, and it gains and loses speed slowly.
+  const STIFFNESS = 110, DAMPING = 21, SAG = 34, STRONGEST_PULL = 3200;   // 1/s²; 1/s; px; px/s²
+  const ROLL_GAIN = 1.3, ROLL_TOP = 1.05;   // the spring roller winding it up, in doorway heights: per s², and top speed per s
+  const GRAVITY = 5200, BOUNCE = .16, SETTLE = 110, THUD = 500;   // px/s²; share of speed kept; px/s; px/s that shakes the front
+  const TAP_PX = 8, WHEEL_REST_MS = 220, FADE_MS = 350, LEAVE_MS = 650;
+  let mode = "rest", raised = 0, speed = 0, target = 0, last = 0, byKeyboard = false, lifted = false;
+  let travel = doorway.offsetHeight;
+
+  // The game's three shutter sounds. Browsers keep a page silent until a click, a key or a lifted finger, so on phones the
+  // first pull is quiet and the sound joins when the finger lets go.
+  const LOUDNESS = .7, ROLL_LOOP_SECONDS = 1.1;   // the roll file holds the loop three times; only the middle one repeats
+  const ROLL_QUIET_DB = -24, ROLL_FADE = .12, SLAM_FULL = 2600, SIGN_GAIN = 2;   // RollingShutter.cs's level curve; s; px/s; it is mastered quiet
+  const files = calm ? [] : ["shutter-roll", "shutter-slam", "sign-on"].map(name =>
+    fetch(`assets/${name}.mp3`).then(reply => reply.ok ? reply.arrayBuffer() : null).catch(() => null));
+  let audio = null, sounds = [], roll = null;
+
+  const wakeSound = () => {
+    if (calm || !window.AudioContext) return;
+    if (audio) { if (audio.state !== "closed") audio.resume().catch(() => {}); return; }
+    audio = new AudioContext();
+    audio.resume().catch(() => {});
+    files.forEach(async (file, index) => {
+      try {
+        const bytes = await file;
+        if (bytes) sounds[index] = await audio.decodeAudioData(bytes);
+      } catch {}
+    });
+  };
+
+  const play = (index, loudness, loop) => {
+    if (audio?.state !== "running" || !sounds[index]) return null;
+    const source = audio.createBufferSource(), gain = audio.createGain();
+    source.buffer = sounds[index];
+    if (loop) Object.assign(source, { loop: true, loopStart: ROLL_LOOP_SECONDS, loopEnd: ROLL_LOOP_SECONDS * 2 });
+    gain.gain.value = loudness * LOUDNESS;
+    source.connect(gain).connect(audio.destination);
+    source.start(0, loop ? ROLL_LOOP_SECONDS : 0);
+    return { source, gain };
+  };
+
+  const soundRoll = () => {
+    const pace = mode === "rest" || mode === "done" ? 0 : Math.min(1, Math.abs(speed) / (travel * ROLL_TOP));
+    if (pace > .02) roll ??= play(0, 0, true);
+    if (!roll) return;
+    roll.gain.gain.setTargetAtTime(pace > .02 ? LOUDNESS * 10 ** (ROLL_QUIET_DB * (1 - Math.sqrt(pace)) / 20) : 0, audio.currentTime, pace > .02 ? .03 : ROLL_FADE);
+    roll.source.playbackRate.setTargetAtTime(.8 + .5 * pace, audio.currentTime, .05);
+    if (mode === "rest" || mode === "done") { roll.source.stop(audio.currentTime + ROLL_FADE * 5); roll = null; }
+  };
+
+  const lightSign = () => {
+    const reach = raised / travel / SIGN_FULL * COLUMNS;
+    columns.forEach((column, index) => column.classList.toggle("on", mode === "done" || index < reach));
+  };
+
+  const place = () => {
+    // A loose curtain shivers in its channels while it runs.
+    const rattle = calm ? 0 : Math.sin(raised / 9) * Math.min(1, Math.abs(speed) / 1200) * 1.2;
+    curtain.style.transform = `translate(${rattle}px,${-raised}px)`;
+    lightSign();
+  };
+
+  const step = now => {
+    const seconds = Math.min(.032, (now - last) / 1000);
+    last = now;
+    if (mode === "held") {
+      const force = STIFFNESS * (target - SAG - raised) - DAMPING * speed;
+      speed += Math.max(-GRAVITY, Math.min(STRONGEST_PULL, force)) * seconds;
+      raised += speed * seconds;
+      if (raised <= 0) { raised = 0; speed = 0; }
+    } else if (mode === "opening") {
+      const top = travel * ROLL_TOP;
+      speed += speed < top ? travel * ROLL_GAIN * seconds : (top - speed) * Math.min(1, 4 * seconds);
+      raised += speed * seconds;
+    } else if (mode === "falling") {
+      speed -= GRAVITY * seconds;
+      raised += speed * seconds;
+      if (raised <= 0) {
+        if (speed < -THUD) play(1, Math.min(1, -speed / SLAM_FULL));
+        if (speed < -THUD && !calm) front.animate([0, 5, -3, 2, 0].map(y => ({ transform: `translateY(${y}px)` })), 220);
+        raised = 0; speed = -speed * BOUNCE; if (speed < SETTLE) { speed = 0; mode = "rest"; }
+      }
+    }
+    if (raised >= travel) { raised = travel; if (mode !== "held") finish(); }
+    place();
+    soundRoll();
+    if (mode === "rest") front.classList.add("idle");
+    else if (mode !== "done") requestAnimationFrame(step);
+  };
+
+  const run = next => {
+    const asleep = mode === "rest";
+    mode = next;
+    front.classList.remove("idle");
+    if (!lifted) { lifted = true; front.classList.add("lifted"); dispatchEvent(new Event("shutterlift")); }
+    if (asleep) { last = performance.now(); requestAnimationFrame(step); }
+  };
+
+  const finish = () => {
+    if (mode === "done") return;
+    mode = "done";
+    try { localStorage.setItem("shutter-opened", "1"); } catch {}
+    const signOn = play(2, SIGN_GAIN);
+    if (signOn) signOn.source.onended = () => audio.close();
+    else audio?.close();
+    front.classList.add(calm ? "fade" : "open");
+    card.inert = false;
+    if (byKeyboard) card.focus({ preventScroll: true });
+    setTimeout(() => { root.classList.remove("shut"); front.remove(); }, calm ? FADE_MS : LEAVE_MS);
+  };
+
+  const open = () => {
+    if (mode === "done" || mode === "opening") return;
+    run("opening");
+    if (calm) finish();
+  };
+  // Judged by the hand, not the curtain, which is still catching up after a quick pull.
+  const letGo = () => Math.max(raised, target - SAG) > travel * OPEN_PAST || speed > FLING ? open() : run("falling");
+  const pullTo = height => { target = Math.max(0, Math.min(travel, height)); if (target >= travel) open(); };
+
+  // Pointer events cover the mouse; Safari counts touchend, not pointerup, as the visitor's go-ahead for sound.
+  ["pointerdown", "pointerup", "touchend", "keydown"].forEach(kind => front.addEventListener(kind, wakeSound));
+
+  let pointer = null, startY = 0, startRaised = 0, moved = 0;
+  front.addEventListener("pointerdown", event => {
+    if (pointer !== null || event.button || mode === "opening" || mode === "done") return;
+    pointer = event.pointerId;
+    front.setPointerCapture(pointer);
+    startY = event.clientY; startRaised = target = raised; moved = 0;
+    front.classList.add("held");
+    run("held");
+  });
+  front.addEventListener("pointermove", event => {
+    if (event.pointerId !== pointer || mode !== "held") return;
+    moved = Math.max(moved, Math.abs(event.clientY - startY));
+    pullTo(startRaised + startY - event.clientY);
+  });
+  const release = event => {
+    if (event.pointerId !== pointer) return;
+    pointer = null;
+    front.classList.remove("held");
+    if (mode !== "held") return;
+    event.type === "pointerup" && moved < TAP_PX ? open() : letGo();
+  };
+  front.addEventListener("pointerup", release);
+  front.addEventListener("pointercancel", release);
+  // Enter, Space and screen readers arrive as a click without a pointer.
+  pull.addEventListener("click", event => { if (!event.detail) { byKeyboard = true; open(); } });
+
+  // Scrolling is the other thing people try: down the page is up for the curtain.
+  let wheelRest = 0;
+  front.addEventListener("wheel", event => {
+    event.preventDefault();
+    if (pointer !== null || mode === "opening" || mode === "done") return;
+    if (mode !== "held") { target = raised; run("held"); }
+    pullTo(target + event.deltaY * (event.deltaMode ? 30 : 1));
+    clearTimeout(wheelRest);
+    wheelRest = setTimeout(() => { if (mode === "held" && pointer === null) letGo(); }, WHEEL_REST_MS);
+  }, { passive: false });
+
+  addEventListener("resize", () => {
+    if (mode === "done") return;
+    const share = raised / travel;
+    travel = doorway.offsetHeight;
+    raised = share * travel;
+    place();
+  });
+  tall.addEventListener("change", drawSign);
+
+  card.inert = true;
+  drawSign();
 }
 </script>
 </body>
