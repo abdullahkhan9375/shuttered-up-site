@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shuttered Up</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Take control of your uncle’s PC repair shop in Shuttered Up. Sign up for announcements, playtests and the demo launch. Coming 2027.">
+<!-- Remove when the page goes live on its own domain. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c1510">
+<link rel="icon" type="image/webp" href="assets/mark-passed.webp">
+<link rel="preload" href="assets/special-elite.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/patrick-hand.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Special Elite";src:url(assets/special-elite.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Patrick Hand";src:url(assets/patrick-hand.woff2) format("woff2");font-display:swap}
+/* Colours are the in-game Job Card's (JobCardFaceUi.cs). */
+:root{color-scheme:light;--print:#3b372f;--rule:#2a2520;--pen:#1f3c98;--warn:#a3420a;--go:#23801f;
+  --type:"Special Elite","Courier New",monospace;--hand:"Patrick Hand","Comic Sans MS",cursive;
+  /* Where the lit sign ends in the backdrop, so the card always hangs below it. */
+  --sign:max(31lvh,17.5vw)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;display:grid;justify-items:center;align-items:end;padding:calc(var(--sign) + 8px) 16px max(20px,5svh);
+  background:#14110b;color:var(--print);font:18px/1.35 var(--type);overflow-x:clip}
+.plaza{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;background:url(assets/poster-wide.webp) 50% 0/cover}
+.plaza video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:0;transition:opacity .8s linear}
+.plaza video.on{opacity:1}
+/* Film grain and vignette are page layers: video compression would smear the grain and swell the clips. */
+.plaza{overflow:hidden}
+.plaza::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 105% at 50% 42%,#0000 45%,#04070799 100%)}
+.grain{position:absolute;inset:-64px;background-size:256px;opacity:.3;animation:grain .72s steps(1) infinite}
+.still .grain{animation-play-state:paused}
+@keyframes grain{0%{transform:translate(0,0)}12%{transform:translate(-37px,22px)}25%{transform:translate(41px,-53px)}37%{transform:translate(-58px,-31px)}
+  50%{transform:translate(19px,47px)}62%{transform:translate(55px,11px)}75%{transform:translate(-23px,-60px)}87%{transform:translate(-49px,39px)}}
+@media(prefers-reduced-motion:reduce){.grain{animation:none}}
+#pause{position:fixed;right:max(12px,env(safe-area-inset-right));top:12px;width:44px;height:44px;display:grid;place-items:center;padding:0;
+  border:0;border-radius:50%;background:#0008;color:#fff}
+#pause:hover{background:#000c}#pause:focus-visible{outline-color:#fff}
+#pause[hidden]{display:none}
+#pause svg{width:18px;height:18px;fill:currentColor}
+#pause .play,#pause[aria-pressed=true] .bars{display:none}#pause[aria-pressed=true] .play{display:block}
+@media(max-aspect-ratio:1/1){
+  :root{--sign:max(51.9vw,26.7lvh)}
+  .plaza{background-image:url(assets/poster-tall.webp);background-position-x:85%}
+  .plaza video{object-position:85% 0}
+}
+
+.card{position:relative;width:min(100%,540px);padding:30px 32px 32px;transform:rotate(-.6deg)}
+/* The torn edge and shadows stay on their own layer: text inside them can miss its repaint when the fonts arrive. */
+.paper{position:absolute;inset:0;z-index:-1;filter:drop-shadow(0 0 .6px #66451499) drop-shadow(0 2px 2px #0006) drop-shadow(0 14px 22px #000b)}
+.paper::before{content:"";position:absolute;inset:0;background:#f5f5f3 url(assets/paper.webp) center/100% 100%;
+  clip-path:polygon(1.4% 3.3px,2.9% 1.2px,4.3% 0.8px,5.7% 1.1px,7.1% 1.6px,8.6% 2.0px,10.0% 1.3px,11.4% 0.6px,12.9% 0.3px,14.3% 0.9px,15.7% 1.3px,17.1% 1.6px,18.6% 1.6px,20.0% 1.3px,21.4% 1.1px,22.9% 1.2px,24.3% 0.8px,25.7% 0.3px,27.1% 0.8px,28.6% 1.3px,30.0% 1.8px,31.4% 1.4px,32.9% 0.6px,34.3% 0.7px,35.7% 0.4px,37.1% 1.1px,38.6% 1.6px,40.0% 1.0px,41.4% 0.7px,42.9% 0.2px,44.3% 0.6px,45.7% 0.7px,47.1% 0.6px,48.6% 1.0px,50.0% 1.1px,51.4% 1.5px,52.9% 1.7px,54.3% 2.2px,55.7% 2.4px,57.1% 2.2px,58.6% 1.4px,60.0% 0.6px,61.4% 0.8px,62.9% 0.5px,64.3% 1.0px,65.7% 1.2px,67.1% 2.0px,68.6% 2.1px,70.0% 2.0px,71.4% 2.5px,72.9% 2.9px,74.3% 2.2px,75.7% 2.0px,77.1% 1.6px,78.6% 1.4px,80.0% 1.2px,81.4% 1.5px,82.9% 1.5px,84.3% 2.3px,85.7% 2.8px,87.1% 2.4px,88.6% 0.8px,90.0% 0.4px,91.4% 1.0px,92.9% 2.2px,94.3% 2.7px,95.7% 2.4px,97.1% 1.9px,98.6% 3.1px,calc(100% - 4.8px) 1.2%,calc(100% - 3.4px) 2.4%,calc(100% - 2.8px) 3.6%,calc(100% - 2.0px) 4.8%,calc(100% - 1.2px) 6.0%,calc(100% - 0.4px) 7.1%,calc(100% - 0.9px) 8.3%,calc(100% - 0.8px) 9.5%,calc(100% - 0.5px) 10.7%,calc(100% - 0.6px) 11.9%,calc(100% - 0.8px) 13.1%,calc(100% - 0.8px) 14.3%,calc(100% - 0.7px) 15.5%,calc(100% - 1.1px) 16.7%,calc(100% - 1.2px) 17.9%,calc(100% - 1.1px) 19.0%,calc(100% - 1.4px) 20.2%,calc(100% - 1.3px) 21.4%,calc(100% - 1.4px) 22.6%,calc(100% - 1.7px) 23.8%,calc(100% - 1.7px) 25.0%,calc(100% - 1.8px) 26.2%,calc(100% - 1.0px) 27.4%,calc(100% - 0.7px) 28.6%,calc(100% - 1.1px) 29.8%,calc(100% - 0.5px) 31.0%,calc(100% - 0.1px) 32.1%,calc(100% - 0.6px) 33.3%,calc(100% - 0.8px) 34.5%,calc(100% - 1.4px) 35.7%,calc(100% - 1.6px) 36.9%,calc(100% - 1.5px) 38.1%,calc(100% - 1.4px) 39.3%,calc(100% - 1.2px) 40.5%,calc(100% - 1.6px) 41.7%,calc(100% - 1.6px) 42.9%,calc(100% - 2.2px) 44.0%,calc(100% - 2.5px) 45.2%,calc(100% - 2.9px) 46.4%,calc(100% - 2.5px) 47.6%,calc(100% - 2.1px) 48.8%,calc(100% - 2.3px) 50.0%,calc(100% - 2.3px) 51.2%,calc(100% - 2.0px) 52.4%,calc(100% - 1.8px) 53.6%,calc(100% - 1.9px) 54.8%,calc(100% - 2.0px) 56.0%,calc(100% - 1.7px) 57.1%,calc(100% - 2.0px) 58.3%,calc(100% - 1.9px) 59.5%,calc(100% - 1.8px) 60.7%,calc(100% - 1.4px) 61.9%,calc(100% - 0.7px) 63.1%,calc(100% - 0.3px) 64.3%,calc(100% - 1.1px) 65.5%,calc(100% - 2.3px) 66.7%,calc(100% - 2.6px) 67.9%,calc(100% - 2.8px) 69.0%,calc(100% - 2.7px) 70.2%,calc(100% - 2.6px) 71.4%,calc(100% - 2.3px) 72.6%,calc(100% - 2.3px) 73.8%,calc(100% - 2.4px) 75.0%,calc(100% - 2.3px) 76.2%,calc(100% - 2.2px) 77.4%,calc(100% - 2.4px) 78.6%,calc(100% - 2.3px) 79.8%,calc(100% - 1.8px) 81.0%,calc(100% - 1.3px) 82.1%,calc(100% - 1.4px) 83.3%,calc(100% - 1.5px) 84.5%,calc(100% - 1.1px) 85.7%,calc(100% - 1.2px) 86.9%,calc(100% - 1.0px) 88.1%,calc(100% - 0.7px) 89.3%,calc(100% - 1.1px) 90.5%,calc(100% - 1.6px) 91.7%,calc(100% - 1.8px) 92.9%,calc(100% - 1.7px) 94.0%,calc(100% - 0.7px) 95.2%,calc(100% - 0.8px) 96.4%,calc(100% - 1.7px) 97.6%,calc(100% - 2.8px) 98.8%,98.6% calc(100% - 4.6px),97.1% calc(100% - 2.9px),95.7% calc(100% - 2.0px),94.3% calc(100% - 2.1px),92.9% calc(100% - 1.0px),91.4% calc(100% - 0.7px),90.0% calc(100% - 0.8px),88.6% calc(100% - 0.9px),87.1% calc(100% - 0.6px),85.7% calc(100% - 0.9px),84.3% calc(100% - 0.7px),82.9% calc(100% - 0.7px),81.4% calc(100% - 1.2px),80.0% calc(100% - 1.9px),78.6% calc(100% - 2.6px),77.1% calc(100% - 2.4px),75.7% calc(100% - 2.2px),74.3% calc(100% - 2.6px),72.9% calc(100% - 1.8px),71.4% calc(100% - 1.1px),70.0% calc(100% - 0.8px),68.6% calc(100% - 1.2px),67.1% calc(100% - 1.9px),65.7% calc(100% - 2.5px),64.3% calc(100% - 2.6px),62.9% calc(100% - 2.9px),61.4% calc(100% - 2.6px),60.0% calc(100% - 2.7px),58.6% calc(100% - 2.1px),57.1% calc(100% - 1.9px),55.7% calc(100% - 2.0px),54.3% calc(100% - 1.4px),52.9% calc(100% - 1.2px),51.4% calc(100% - 1.5px),50.0% calc(100% - 1.8px),48.6% calc(100% - 1.7px),47.1% calc(100% - 1.5px),45.7% calc(100% - 0.9px),44.3% calc(100% - 0.6px),42.9% calc(100% - 0.7px),41.4% calc(100% - 0.4px),40.0% calc(100% - 0.4px),38.6% calc(100% - 1.0px),37.1% calc(100% - 2.4px),35.7% calc(100% - 2.9px),34.3% calc(100% - 2.8px),32.9% calc(100% - 2.5px),31.4% calc(100% - 1.8px),30.0% calc(100% - 1.9px),28.6% calc(100% - 2.0px),27.1% calc(100% - 1.9px),25.7% calc(100% - 1.7px),24.3% calc(100% - 2.2px),22.9% calc(100% - 2.7px),21.4% calc(100% - 2.1px),20.0% calc(100% - 1.6px),18.6% calc(100% - 1.2px),17.1% calc(100% - 1.8px),15.7% calc(100% - 2.4px),14.3% calc(100% - 2.8px),12.9% calc(100% - 2.3px),11.4% calc(100% - 2.6px),10.0% calc(100% - 2.5px),8.6% calc(100% - 1.8px),7.1% calc(100% - 1.5px),5.7% calc(100% - 1.1px),4.3% calc(100% - 0.7px),2.9% calc(100% - 1.8px),1.4% calc(100% - 3.0px),5.2px 98.8%,3.7px 97.6%,2.4px 96.4%,1.7px 95.2%,1.3px 94.0%,0.7px 92.9%,0.6px 91.7%,1.5px 90.5%,1.5px 89.3%,1.7px 88.1%,1.3px 86.9%,1.9px 85.7%,1.3px 84.5%,1.5px 83.3%,1.2px 82.1%,1.0px 81.0%,0.9px 79.8%,1.1px 78.6%,0.8px 77.4%,0.8px 76.2%,1.1px 75.0%,1.2px 73.8%,1.7px 72.6%,2.0px 71.4%,1.4px 70.2%,0.6px 69.0%,0.2px 67.9%,0.6px 66.7%,1.5px 65.5%,1.6px 64.3%,1.7px 63.1%,1.3px 61.9%,1.4px 60.7%,0.9px 59.5%,0.5px 58.3%,0.1px 57.1%,0.7px 56.0%,1.0px 54.8%,1.0px 53.6%,1.3px 52.4%,2.0px 51.2%,1.7px 50.0%,2.0px 48.8%,1.7px 47.6%,1.6px 46.4%,1.5px 45.2%,0.7px 44.0%,0.5px 42.9%,1.2px 41.7%,2.5px 40.5%,2.8px 39.3%,2.9px 38.1%,2.6px 36.9%,2.4px 35.7%,2.4px 34.5%,2.6px 33.3%,2.6px 32.1%,2.0px 31.0%,0.9px 29.8%,0.7px 28.6%,0.5px 27.4%,0.7px 26.2%,0.7px 25.0%,1.0px 23.8%,0.8px 22.6%,0.5px 21.4%,0.8px 20.2%,1.7px 19.0%,2.2px 17.9%,2.0px 16.7%,1.1px 15.5%,1.0px 14.3%,0.8px 13.1%,1.0px 11.9%,0.9px 10.7%,0.9px 9.5%,1.0px 8.3%,1.7px 7.1%,1.6px 6.0%,2.3px 4.8%,2.6px 3.6%,3.5px 2.4%,4.9px 1.2%)}
+
+header{text-align:center}
+h1{margin:0;font-size:clamp(36px,11vw,52px);line-height:1;font-weight:400}
+.kinds{margin:8px 0 0;font-size:clamp(17px,5.2vw,22px);line-height:1;white-space:nowrap}
+.star{width:.85em;height:.85em;margin:0 .1em;vertical-align:-.06em;fill:currentColor}
+.pitch{margin:22px 0 14px;font:25px/1.18 var(--hand);color:var(--pen);text-wrap:pretty}
+.ask{margin:0 0 16px;text-wrap:pretty}
+
+.line{display:flex;height:54px;border:2px solid var(--rule)}
+.line:focus-within{outline:2px solid var(--pen);outline-offset:1px}
+input[type=email]{flex:1;border:0;border-radius:0;padding:0 12px;background:none;font:24px/1 var(--hand);color:var(--pen)}
+input[type=email]::placeholder{color:#5d6ea6;opacity:1}
+input[type=email]:focus{outline:0}
+button{flex:none;padding:5px 20px 0;border:0;border-left:2px solid var(--rule);border-radius:0;background:var(--go);color:#fff;
+  font:21px/1 var(--type);cursor:pointer}
+button:hover{background:#1c6b19}
+button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+button:disabled{cursor:default;opacity:.75}
+.trap{position:absolute;left:-9999px}
+
+.note{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font:21px/1.2 var(--hand);color:var(--warn)}
+.note:empty{margin:0}
+.note img{flex:none;width:34px;height:34px;animation:pop .3s cubic-bezier(.3,1.9,.5,1)}
+.done .line{display:none}
+.done .note{min-height:54px;margin:0;font-size:26px;color:var(--pen)}
+.done .note img{width:44px;height:44px}
+@keyframes pop{from{opacity:0;transform:scale(.5)}}
+@media(max-width:480px){
+  .card{padding:24px 20px 26px}.pitch{margin:16px 0 10px;font-size:22px}.ask{margin-bottom:14px;font-size:16px}
+  input[type=email]{font-size:21px;padding:0 8px}button{padding-inline:11px;font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="plaza" aria-hidden="true"><video muted playsinline preload="none"></video><video muted playsinline preload="none"></video><div class="grain"></div></div>
+<button id="pause" type="button" aria-label="Pause background video" aria-pressed="false" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path class="bars" d="M3 2h4v14H3zM11 2h4v14h-4z"/><path class="play" d="M4 1.5l12 7.5-12 7.5z"/></svg></button>
+<main class="card"><div class="paper"></div>
+  <header>
+    <h1>Shuttered Up</h1>
+    <p class="kinds">Repair <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.2 7.4 8 .7-6 5.3 1.8 7.9-7-4.2-7 4.2 1.8-7.9-6-5.3 8-.7z"/></svg> Resell <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.2 7.4 8 .7-6 5.3 1.8 7.9-7-4.2-7 4.2 1.8-7.9-6-5.3 8-.7z"/></svg> Rip off</p>
+  </header>
+  <p class="pitch">Take control of your uncle’s PC repair shop. Deal with demanding customers, piles of orders, and take in the eccentricities of Mistri Plaza.</p>
+  <p class="ask">Sign up to stay on top of announcements, playtests and the demo launch. Coming 2027.</p>
+  <form id="signup" novalidate>
+    <div class="line">
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="Email" aria-label="Email" aria-describedby="note">
+      <button id="send">Subscribe</button>
+    </div>
+    <label class="trap" aria-hidden="true">Leave this empty<input id="website" name="website" tabindex="-1" autocomplete="off"></label>
+    <p class="note" id="note" role="status"></p>
+  </form>
+</main>
+<script>
+{
+  // The Google Apps Script web app that adds a row to the Sheet. While empty, the form says sign-ups are not open yet.
+  const ENDPOINT = "";
+  const TIMEOUT_MS = 15000;
+
+  const form = document.getElementById("signup"), email = document.getElementById("email");
+  const send = document.getElementById("send"), note = document.getElementById("note");
+
+  const problemWith = value =>
+    !value ? "Write your email on the line first." :
+    !value.includes("@") ? "That email is missing an @." :
+    !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) ? "That email doesn’t look complete." : "";
+
+  // The game's own Job Card marks: the green tick for done, the orange "!" for a problem.
+  const say = (mark, text) => {
+    const image = new Image();
+    image.src = `assets/mark-${mark}.webp`;
+    image.alt = "";
+    note.replaceChildren(image, text);
+  };
+
+  const post = async value => {
+    // Which social the visitor came from: links are posted as ?from=tiktok, ?from=instagram and so on.
+    const from = new URLSearchParams(location.search).get("from") || "direct";
+    const body = new URLSearchParams({ email: value, from, website: form.website.value });
+    const reply = await fetch(ENDPOINT, { method: "POST", body, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!(await reply.json()).ok) throw new Error("signup refused");
+  };
+
+  email.addEventListener("input", () => note.replaceChildren());
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const value = email.value.trim(), problem = problemWith(value);
+    if (problem) { say("concern", problem); email.focus(); return; }
+    if (!ENDPOINT) { say("concern", "Sign-ups aren’t open yet. Please check back soon."); return; }
+    send.disabled = email.readOnly = true;
+    try {
+      await post(value);
+      form.classList.add("done");
+      say("passed", "You’re on the list. See you at the shop!");
+    } catch {
+      say("concern", "That didn’t go through. Please try again.");
+      send.disabled = email.readOnly = false;
+    }
+  });
+}
+</script>
+<script>
+{
+  // The plaza from the game's main menu cameras, one short clip each, faded into the next. Every clip is fetched only
+  // shortly before it is needed, so a quick visit downloads one or two. The poster stays for anyone who asked their
+  // device for less motion or less data, and wherever autoplay is refused.
+  const CLIPS = ["storefront", "tuck-shop", "corridor", "across", "light-well", "management", "stairs"];
+  const FADE_SECONDS = 0.8, FETCH_AHEAD_SECONDS = 5;
+
+  const videos = [...document.querySelectorAll(".plaza video")], pause = document.getElementById("pause");
+  const tall = matchMedia("(max-aspect-ratio:1/1)");
+  let front = 0, clip = 0, nextReady = false, failures = 0, stopped = false;
+
+  const load = (video, index) => {
+    video.src = `clips/${tall.matches ? "tall" : "wide"}-${CLIPS[index % CLIPS.length]}.mp4`;
+    video.preload = "auto";
+    video.load();
+  };
+
+  const show = async video => {
+    try { await video.play(); } catch { return false; }
+    videos.forEach(other => other.classList.toggle("on", other === video));
+    pause.hidden = false;
+    return true;
+  };
+
+  const watch = async event => {
+    const video = event.target;
+    if (video !== videos[front] || stopped || !video.duration) return;
+    const left = video.duration - video.currentTime, next = videos[1 - front];
+    if (!nextReady && left < FETCH_AHEAD_SECONDS) { nextReady = true; load(next, clip + 1); }
+    if (nextReady && left < FADE_SECONDS && next.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+      front = 1 - front; clip++; nextReady = false; failures = 0;
+      await show(next);
+    }
+  };
+
+  // A slow connection can reach the end of a clip before the next has arrived: hold the last frame until it has.
+  const arrived = event => {
+    if (event.target !== videos[front] && nextReady && videos[front].ended)
+      watch({ target: videos[front] });
+  };
+
+  const failed = () => { if (++failures < CLIPS.length && nextReady) { clip++; load(videos[1 - front], clip + 1); } };
+
+  videos.forEach(video => {
+    video.addEventListener("timeupdate", watch);
+    video.addEventListener("canplay", arrived);
+    video.addEventListener("error", failed);
+  });
+
+  pause.addEventListener("click", () => {
+    stopped = !stopped;
+    pause.setAttribute("aria-pressed", stopped);
+    grain.parentElement.classList.toggle("still", stopped);
+    pause.setAttribute("aria-label", stopped ? "Play background video" : "Pause background video");
+    videos.forEach(video => stopped ? video.pause() : video.classList.contains("on") && video.play());
+  });
+
+  // One tile of grain, light and dark specks around nothing, drawn here instead of downloaded.
+  const tile = document.createElement("canvas"), grain = document.querySelector(".grain"), SPECKS = 256;
+  tile.width = tile.height = SPECKS;
+  const pen = tile.getContext("2d"), noise = pen.createImageData(SPECKS, SPECKS);
+  for (let i = 0; i < noise.data.length; i += 4) {
+    const speck = Math.random() + Math.random() + Math.random() - 1.5;
+    noise.data[i] = noise.data[i + 1] = noise.data[i + 2] = speck > 0 ? 255 : 0;
+    noise.data[i + 3] = Math.abs(speck) * (speck > 0 ? 95 : 190);
+  }
+  pen.putImageData(noise, 0, 0);
+  grain.style.backgroundImage = `url(${tile.toDataURL()})`;
+
+  const wantsStill = matchMedia("(prefers-reduced-motion:reduce)").matches || navigator.connection?.saveData;
+  const begin = () => { load(videos[0], 0); show(videos[0]); };
+  if (!wantsStill) document.readyState === "complete" ? begin() : addEventListener("load", begin);
+}
+</script>
+</body>
+</html>
